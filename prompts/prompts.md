@@ -49,3 +49,9 @@ Resposta: Conteudo docs/backlog.md`
 Objetivo: Gerar diagrama Mermaid de componentes e fluxo de dados
 Estilo: Simples, legivel e versionavel
 Resposta: Apenas bloco Mermaid`
+
+- Projeto 04
+
+`Contexto: adicionei docs/escopo-mvp.md docs/architecture.mmd e docs/backlog.md
+Objetivo: Sugerir 3 mensagens de commit no padrao Conventional Commits
+Resposta: Apenas as 3 linhas de commit`
