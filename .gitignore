@@ -1,0 +1,68 @@
+# === Python: arquivos compilados e caches ===
+__pycache__/
+*.py[cod]
+*$py.class
+
+# === Ambientes virtuais ===
+.venv/
+venv/
+env/
+ENV/
+.VENV/
+venv.bak/
+
+# === Dependências e pacotes gerados ===
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.installed.cfg
+*.whl
+
+# === Cache de testes e relatórios de cobertura ===
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+
+# === Ferramentas de verificação e caches locais ===
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+
+# === Variáveis de ambiente e arquivos sensíveis locais ===
+.env
+.env.*
+*.key
+*.pem
+
+# === Configurações locais do editor/IDE ===
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# === Jupyter ===
+.ipynb_checkpoints
+
+# === Bancos de dados locais ===
+*.sqlite3
+*..db
+
+# === Arquivos do sistema operacional ===
+.DS_Store
+Thumbs.db
+
+# === Documentação build / artefatos ===
+docs/_build/
+
+# === PyInstaller e outros artefatos de build ===
+*.spec
+
+# === Logs e arquivos temporários ===
+pip-log.txt
+pip-delete-this-directory.txt
+*.log
