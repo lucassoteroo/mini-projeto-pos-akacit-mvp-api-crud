@@ -1,0 +1,27 @@
+flowchart TD
+  subgraph API_Layer["API Layer (FastAPI)"]
+    Client[Client] -->|HTTP| API[FastAPI]
+    API -->|GET/POST/PATCH/DELETE| Endpoints[/tasks, /tasks/{id}, /tasks/{id}/prioritize, /health/]
+  end
+
+  subgraph Service_Layer["Service Layer"]
+    S[TasksService]
+    P[PriorityAdvise]
+  end
+
+  subgraph Repo_Layer["Repository Layer"]
+    R[TasksRepository]
+  end
+
+  DB[(SQLite / PostgreSQL)]
+  AI[(External AI Provider / Adapter)]
+
+  Endpoints -->|calls| S
+  S -->|reads/writes| R
+  R -->|persists| DB
+  S -->|request priority| P
+  P -->|call provider| AI
+  AI -->|suggestion| P
+  P -->|suggested_priority| S
+  S -->|response| Endpoints
+  API -->|health check| Health[(/health)]

@@ -31,7 +31,7 @@ Resposta: Apenas uma linha de commit`
 
 - Prompt 01
 
-`Contexto: MVP de gerador de senhas seguras para uso de equipe interna
+`Contexto: MVP de microAPI de tarefas para uso de equipe interna
 Objetivo: Gerar documento de escopo com objetivo, requisitos funcionais, não funcionais e fora do escopo
 Estilo: Linguagem técnica, direta, em markdown
 Resposta: Forneça o conteúdo completo de docs/escopo-mvp.md`
@@ -45,7 +45,7 @@ Resposta: Conteudo docs/backlog.md`
 
 - Prompt 03
 
-`Contexto: Fastify com camadas API, Service, Repository e componente PriorityAdvise
+`Contexto: FastAPI com camadas API, Service, Repository e componente PriorityAdvise
 Objetivo: Gerar diagrama Mermaid de componentes e fluxo de dados
 Estilo: Simples, legivel e versionavel
-Resposta: Apenas bloco mMrmaid`
+Resposta: Apenas bloco Mermaid`
