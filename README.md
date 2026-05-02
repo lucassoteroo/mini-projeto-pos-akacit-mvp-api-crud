@@ -4,66 +4,79 @@ Uma micro‑API REST para gestão de tarefas (CRUD) com sugestão automática de
 
 ---
 
-## Stack
+## Visão rápida (Quickstart)
 
-- Python 3.14+
-- FastAPI
-- Pydantic v2
-- SQLite (persistência leve)
-- pytest (testes)
-- httpx (opcional, para chamadas LLM)
+Requisitos mínimos: `python3.14` e `git`.
 
----
+1. Clone o repositório:
 
-## Instalação
+```bash
+git clone <repo-url>
+cd laboratorio-projeto
+```
 
-1. Criar ambiente virtual:
+2. Crie e ative um virtualenv (Unix/macOS):
 
 ```bash
 python -m venv .venv
+source .venv/bin/activate
 ```
 
-2. Ativar (Windows):
+Windows (PowerShell):
 
 ```powershell
+python -m venv .venv
 .venv\Scripts\Activate.ps1
-# ou
-.venv\Scripts\activate.bat
 ```
 
-3. Instalar dependências:
+3. Instale dependências:
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
+4. Copie o exemplo de variáveis e ajuste se necessário:
 
-## Executar localmente
+```bash
+cp .env.example .env
+# editar .env para adicionar OPENAI_API_KEY se desejar usar LLM
+```
 
-Rodar servidor de desenvolvimento:
+5. Crie o diretório de dados (se necessário):
+
+```bash
+mkdir -p data
+```
+
+6. Rodar localmente (desenvolvimento):
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Health check: `GET /health` (veja [app/main.py](app/main.py)).
+Health check:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Observação: há um `Makefile` com targets úteis: `make install`, `make tun`, `make test`.
 
 ---
 
 ## Testes
 
-Executar suíte de testes:
+Rodar a suíte de testes com coverage:
 
 ```bash
-python -m pytest -q
+pytest --cov=app --cov-report=term-missing
 ```
 
-Testes incluídos:
+Para rodar apenas um arquivo de testes:
 
-- `tests/test_task_service.py` — cobertura do serviço (CRUD, erros)
-- `tests/test_priority_advisor.py` — heurística e fallback LLM
-- `tests/test_task_routes.py` — testes de rota com `TestClient`
+```bash
+pytest tests/test_task_service.py -q
+```
 
 ---
 
@@ -76,50 +89,80 @@ Testes incluídos:
   - PriorityAdvisor: `app/services/priority_advisor.py` — heurística local + tentativa de LLM (opcional).
   - Utils: `app/utils/datetime_utils.py` — helpers de data ISO.
 
-- Fluxo: Request → Router → `TaskService` → `TaskRepository`. Sugestões de prioridade via `PriorityAdvisor`.
+Fluxo: Request → Router → `TaskService` → `TaskRepository`. Sugestões de prioridade via `PriorityAdvisor`.
 
 ---
 
-## Endpoints principais
+## Endpoints principais (exemplos)
 
-- `POST /tasks` — criar tarefa (201) e cabeçalho `Location` com recurso criado.
-- `GET /tasks` — listar tarefas.
-- `GET /tasks/{id}` — obter tarefa (404 se não existir).
-- `PUT /tasks/{id}` — atualizar tarefa (404 se não existir).
-- `DELETE /tasks/{id}` — remover tarefa (204 ou 404).
+- Criar task (POST):
+
+```bash
+curl -X POST http://127.0.0.1:8000/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"title": "Comprar leite", "description": "Ir ao mercado"}'
+```
+
+- Listar tasks (GET):
+
+```bash
+curl http://127.0.0.1:8000/tasks
+```
+
+- Atualizar (PUT):
+
+```bash
+curl -X PUT http://127.0.0.1:8000/tasks/1 \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Atualizado","status":"done"}'
+```
 
 ---
 
 ## Uso da IA (PriorityAdvisor)
 
-- A priorização é calculada por uma heurística local (`_heuristic_score`).
-- Se `OPENAI_API_KEY` estiver definida, o `PriorityAdvisor` tenta uma chamada ao endpoint de Chat Completions (via `httpx`).
-- Em caso de timeout, erro de rede ou resposta não parseável, o componente sempre faz fallback para a heurística (comportamento seguro).
+Resumo:
 
-Ativar chamadas LLM definindo a variável de ambiente:
+- A priorização baseia‑se em uma heurística local `_heuristic_score` (sempre disponível).
+- Se `OPENAI_API_KEY` estiver presente, o `PriorityAdvisor` tentará uma chamada ao endpoint de Chat Completions via `httpx`.
+- Qualquer erro/timeout/resposta não-parseável aciona fallback para a heurística — comportamento seguro.
 
-```bash
-export OPENAI_API_KEY=sk_xxx
-export OPENAI_MODEL=gpt-4o
-```
+Variáveis de configuração (veja `.env.example`):
+
+- `OPENAI_API_KEY` — chave da API (deixe vazio para usar apenas heurística).
+- `OPENAI_MODEL` — modelo (ex.: `gpt-4o`, `gpt-3.5-turbo`).
+- `LLM_TIMEOUT` — timeout em segundos (padrão: `3.0`).
+
+Testando localmente/sem custo:
+
+- Para desativar LLM e testar heurística: deixe `OPENAI_API_KEY` em branco.
+- Para testes automatizados, o código usa tratamento seguro; você pode mockar `httpx.Client` nos testes.
+
+Comportamento esperado do LLM:
+
+- O LLM deve retornar um JSON com `{ "suggested_priority": "low|medium|high", "score": 0.0-1.0 }`.
+- O código tenta extrair JSON mesmo se o LLM responder com texto explicativo (regex extraction).
+
+Observações operacionais:
+
+- Não commit suas chaves (`OPENAI_API_KEY`) — use `.env`, variáveis do ambiente, ou um secret manager.
+- Monitore latência/custos de chamadas LLM e ajuste `LLM_TIMEOUT` conforme necessário.
 
 ---
 
-## Limitações e observações
+## Troubleshooting rápido
 
-- Persistência é SQLite — adequada para protótipos; para produção recomendo PostgreSQL e migração de schema.
-- Heurística simples: use logs e métricas antes de confiar totalmente nas prioridades sugeridas.
-- Chaves LLM não devem ser comitadas; mantenha em variáveis de ambiente/secret manager.
+- `sqlite3.OperationalError: unable to open database file`: crie `data/` e verifique permissões.
+- `httpx` ausente: instalar dependência ou deixar `OPENAI_API_KEY` vazio para pular LLM.
+- Resposta LLM não-JSON: verifique logs (o conteúdo bruto retornado por `choices[0].message.content`).
 
 ---
 
 ## Próximos passos sugeridos
 
-1. Adicionar CI (GitHub Actions) para rodar `pytest` em PRs.
-2. Extrair interface de repositório e adicionar implementação PostgreSQL/ORM.
-3. Adicionar autenticação/autorizações aos endpoints.
-4. Registrar decisões de priorização (audit trail) e métricas de confiança.
-5. Documentar exemplos de payloads em `docs/` e gerar releases.
+1. Incluir um workflow CI (GitHub Actions) que rode `pytest` e publique cobertura.
+2. Documentar exemplos de payloads em `docs/` e exemplos práticos de uso do PriorityAdvisor.
+3. Adicionar instruções de deploy (Docker / Kubernetes) se for necessário executar em produção.
 
 ---
 
