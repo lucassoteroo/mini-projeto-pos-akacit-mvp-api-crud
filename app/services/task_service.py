@@ -7,10 +7,8 @@ import logging
 
 from app.models.task import TaskCreate, TaskOut, TaskUpdate
 from app.services.priority_advisor import PriorityAdvisor as PriorityAdvisorImpl
+from app.utils.datetime_utils import dt_to_iso
 
-
-def _dt_to_iso(dt: Optional[datetime]) -> Optional[str]:
-    return dt.isoformat() + "Z" if dt is not None else None
 
 
 @dataclass
@@ -29,7 +27,7 @@ class TaskService:
         record = self.repository.create(
             title=payload.title,
             description=payload.description,
-            due_date=_dt_to_iso(payload.due_date),
+            due_date=dt_to_iso(payload.due_date),
             priority=payload.priority,
             metadata=payload.metadata,
         )
@@ -39,12 +37,12 @@ class TaskService:
                    priority: Optional[str] = None) -> List[TaskOut]:
         """Lista tarefas com paginação e filtros simples."""
         rows = self.repository.list(limit=limit, offset=offset, status=status, priority=priority)
-        return [TaskOut.model_validate(r) for r in rows]
+        return [self._to_task_out(r) for r in rows]
 
     def get_task(self, task_id: int) -> Optional[TaskOut]:
         """Recupera uma tarefa por id."""
         row = self.repository.get(task_id)
-        return TaskOut.model_validate(row) if row is not None else None
+        return self._to_task_out(row)
 
     def update_task(self, task_id: int, payload: TaskUpdate) -> Optional[TaskOut]:
         """Atualiza campos permitidos de uma tarefa."""
@@ -57,7 +55,7 @@ class TaskService:
             else:
                 updates[k] = v
         row = self.repository.update(task_id, updates)
-        return TaskOut.model_validate(row) if row is not None else None
+        return self._to_task_out(row)
 
     def delete_task(self, task_id: int) -> bool:
         """Remove a tarefa; retorna True se removida."""
@@ -98,3 +96,9 @@ class TaskService:
                 logger.exception("Failed to persist suggested priority for task %s", task_id)
 
         return suggestion
+
+    def _to_task_out(self, row: Optional[Dict[str, Any]]) -> Optional[TaskOut]:
+        """Helper to convert repository row to `TaskOut` or return None."""
+        if row is None:
+            return None
+        return TaskOut.model_validate(row)

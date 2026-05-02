@@ -3,11 +3,22 @@ from __future__ import annotations
 import json
 import sqlite3
 from datetime import datetime
+from app.utils.datetime_utils import now_iso
 from typing import Any, Dict, Iterable, List, Optional
 
 
-def _now_iso() -> str:
-    return datetime.utcnow().isoformat() + "Z"
+def _serialize_metadata(metadata: Optional[Dict[str, Any]]) -> str:
+    try:
+        return json.dumps(metadata or {})
+    except Exception:
+        return "{}"
+
+
+def _deserialize_metadata(text: Optional[str]) -> Dict[str, Any]:
+    try:
+        return json.loads(text or "{}")
+    except Exception:
+        return {}
 
 
 class TaskRepository:
@@ -48,16 +59,13 @@ class TaskRepository:
     def _row_to_dict(self, row: sqlite3.Row) -> Dict[str, Any]:
         d = dict(row)
         # parse metadata JSON
-        try:
-            d["metadata"] = json.loads(d.get("metadata") or "{}")
-        except Exception:
-            d["metadata"] = {}
+        d["metadata"] = _deserialize_metadata(d.get("metadata"))
         return d
 
     def create(self, *, title: str, description: Optional[str] = None, due_date: Optional[str] = None,
                priority: Optional[str] = None, metadata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-        now = _now_iso()
-        meta_text = json.dumps(metadata or {})
+        now = now_iso()
+        meta_text = _serialize_metadata(metadata)
         cur = self._conn.cursor()
         cur.execute(
             """
@@ -111,7 +119,7 @@ class TaskRepository:
                 v = json.dumps(v or {})
             sets.append(f"{k} = ?")
             params.append(v)
-        params.append(_now_iso())
+        params.append(now_iso())
         sets.append("updated_at = ?")
         params.append(task_id)
         q = f"UPDATE tasks SET {', '.join(sets)} WHERE id = ?"

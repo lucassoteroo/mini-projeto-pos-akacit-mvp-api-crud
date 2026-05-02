@@ -52,7 +52,7 @@ def _heuristic_score(task: Dict[str, Any]) -> float:
     # near due date increases score
     due = _parse_iso(task.get("due_date") if isinstance(task.get("due_date"), str) else None)
     if due:
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         delta = due - now
         if delta <= timedelta(hours=24):
             score += 0.3
