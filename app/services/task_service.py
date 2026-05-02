@@ -51,7 +51,7 @@ class TaskService:
             if v is None:
                 continue
             if k == "due_date":
-                updates[k] = _dt_to_iso(v)
+                updates[k] = dt_to_iso(v)
             else:
                 updates[k] = v
         row = self.repository.update(task_id, updates)
