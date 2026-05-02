@@ -1,84 +1,140 @@
-# MVP - Micro-API de Gestão de Tarefas (Prioritização Assistida por IA)
+# MVP — Micro‑API de Tarefas com Prioritização Assistida por IA
 
-## Descrição
+Uma micro‑API REST para gestão de tarefas (CRUD) com sugestão automática de prioridade baseada em heurística local e opção de integração com LLMs.
 
-Micro-API simples para gestão de tarefas com suporte a priorização assistida por IA. Fornece endpoints para criar, listar, atualizar e priorizar tarefas, pensado para integração em workflows internos.
+---
 
 ## Stack
 
-- Python 3.11+
+- Python 3.14+
 - FastAPI
-- Uvicorn
-- Pydantic
-- (opcional) Um cliente de ML/IA para prioridades
+- Pydantic v2
+- SQLite (persistência leve)
+- pytest (testes)
+- httpx (opcional, para chamadas LLM)
 
-## Requisitos
+---
 
-- Python 3.11 ou superior
-- (opcional) Docker
+## Instalação
 
-## Como rodar localmente
+1. Criar ambiente virtual:
 
-1. Criar e ativar ambiente virtual:
-
-PowerShell:
-
-```powershell
+```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1
 ```
 
-CMD:
+2. Ativar (Windows):
 
-```cmd
-python -m venv .venv
+```powershell
+.venv\Scripts\Activate.ps1
+# ou
 .venv\Scripts\activate.bat
 ```
 
-2. Instalar dependências (exemplo):
+3. Instalar dependências:
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-3. Rodar a API em modo de desenvolvimento:
+---
 
-```powershell
+## Executar localmente
+
+Rodar servidor de desenvolvimento:
+
+```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Endpoints principais (exemplo)
+Health check: `GET /health` (veja [app/main.py](app/main.py)).
 
-- GET /health — checagem de saúde
-- GET /tasks — lista tarefas
-- POST /tasks — cria tarefa
-- PATCH /tasks/{id} — atualiza tarefa (status, prioridade)
-- POST /tasks/{id}/prioritize — solicita priorização assistida por IA
-
-## Variáveis de ambiente
-
-- `DATABASE_URL` — conexão com banco (sqlite/postgres)
-- `AI_API_KEY` — chave para serviço de priorização (se aplicável)
+---
 
 ## Testes
 
-Usar `pytest` para executar os testes:
+Executar suíte de testes:
 
-```powershell
-pytest
+```bash
+python -m pytest -q
 ```
 
-## Roadmap de releases
+Testes incluídos:
 
-- Release 0.1 (Core): Endpoints CRUD de tarefas, persistência básica (SQLite), testes unitários mínimos.
-- Release 0.2 (Qualidade): Validação e cobertura de testes ampliada, CI (GitHub Actions), linter e type checking.
-- Release 1.0 (Entrega): Integração com serviço de IA para priorização em produção, migração para PostgreSQL, documentação completa e configuração de deploy (Docker).
+- `tests/test_task_service.py` — cobertura do serviço (CRUD, erros)
+- `tests/test_priority_advisor.py` — heurística e fallback LLM
+- `tests/test_task_routes.py` — testes de rota com `TestClient`
 
-## Contribuição
+---
 
-- Abra issues para bugs e melhorias.
-- Siga o padrão de commits `conventional commits` para PRs.
+## Arquitetura (resumo)
 
-## Notas finais
+- Camadas:
+  - API: `app/api/task_routes.py` — rotas, injeção de dependência (TaskService).
+  - Service: `app/services/task_service.py` — lógica de domínio, conversões para `TaskOut`.
+  - Repository: `app/repositories/task_repository.py` — persistência SQLite e (de)serialização de metadata.
+  - PriorityAdvisor: `app/services/priority_advisor.py` — heurística local + tentativa de LLM (opcional).
+  - Utils: `app/utils/datetime_utils.py` — helpers de data ISO.
 
-Este README é um ponto de partida; posso adicionar `requirements.txt`, exemplos de .env, ou um workflow de CI se desejar.
+- Fluxo: Request → Router → `TaskService` → `TaskRepository`. Sugestões de prioridade via `PriorityAdvisor`.
+
+---
+
+## Endpoints principais
+
+- `POST /tasks` — criar tarefa (201) e cabeçalho `Location` com recurso criado.
+- `GET /tasks` — listar tarefas.
+- `GET /tasks/{id}` — obter tarefa (404 se não existir).
+- `PUT /tasks/{id}` — atualizar tarefa (404 se não existir).
+- `DELETE /tasks/{id}` — remover tarefa (204 ou 404).
+
+---
+
+## Uso da IA (PriorityAdvisor)
+
+- A priorização é calculada por uma heurística local (`_heuristic_score`).
+- Se `OPENAI_API_KEY` estiver definida, o `PriorityAdvisor` tenta uma chamada ao endpoint de Chat Completions (via `httpx`).
+- Em caso de timeout, erro de rede ou resposta não parseável, o componente sempre faz fallback para a heurística (comportamento seguro).
+
+Ativar chamadas LLM definindo a variável de ambiente:
+
+```bash
+export OPENAI_API_KEY=sk_xxx
+export OPENAI_MODEL=gpt-4o
+```
+
+---
+
+## Limitações e observações
+
+- Persistência é SQLite — adequada para protótipos; para produção recomendo PostgreSQL e migração de schema.
+- Heurística simples: use logs e métricas antes de confiar totalmente nas prioridades sugeridas.
+- Chaves LLM não devem ser comitadas; mantenha em variáveis de ambiente/secret manager.
+
+---
+
+## Próximos passos sugeridos
+
+1. Adicionar CI (GitHub Actions) para rodar `pytest` em PRs.
+2. Extrair interface de repositório e adicionar implementação PostgreSQL/ORM.
+3. Adicionar autenticação/autorizações aos endpoints.
+4. Registrar decisões de priorização (audit trail) e métricas de confiança.
+5. Documentar exemplos de payloads em `docs/` e gerar releases.
+
+---
+
+## Como contribuir
+
+- Fork → branch de feature → PR com testes e descrição clara.
+- Use `conventional commits` para mensagens de commit.
+
+---
+
+Referências rápidas:
+
+- [app/main.py](app/main.py)
+- [app/api/task_routes.py](app/api/task_routes.py)
+- [app/services/task_service.py](app/services/task_service.py)
+- [app/repositories/task_repository.py](app/repositories/task_repository.py)
+- [app/services/priority_advisor.py](app/services/priority_advisor.py)
+- [`tests/`](tests/)
