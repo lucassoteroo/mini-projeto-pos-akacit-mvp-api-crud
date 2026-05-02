@@ -101,3 +101,30 @@ Resposta: Apenas o codigo do arquivo`
 Objetivos: Gerar suite de Pyteste cobrindo criacao, listagem, atualizacao, exclusao e caso de erro por ID inexistente
 Estilo: Testes claros, nomes descritivos e fixtures simples
 Resposta: Codigo completo de tests/test_task_service.py`
+
+- Prompt 02
+
+`Contexto: PriorityAdvisor possui heuristica local e fallback quando chamada externa falha
+Objetivo: Gerar testes para os tres niveis de prioridade e para fallback
+Estilo: User monkeypatch quando necessario
+Resposta: Codigo de tests/test_priority_advisor.py`
+
+- Prompt 03
+
+`Contexto: API FastAPI com endpoints CRUD de /tasks
+Objetivo: Criar testes de rota com TestClient para status 201, 200, 204 e 404
+Estilo: Isolar dependencias de repositorio para evitar estado global entre testes
+Resposta: Codigo de tests/test_task_routes.py`
+
+- Prompt 04
+
+`Analise os arquivos app/service/task_service.py e app/repositories/task_repository.py
+Objetivo: sugerir refatoração com foco em DRY e SRP sem mudar comportamento externo
+Resposta: 1) lista de mudança propostas 2) patch sugerido por arquivo`
+
+- Prompt 05
+
+`Contexto: MVP de micro-API de tarefas com prioridade assistida por IA
+Objetivo: Gerar README completo com instalacao, execucao, testes, arquitetura, uso da IA, limitacoes e proximos passos
+Estilo: Markdown profissional e objetivo
+Resposta: README inteiro`
