@@ -128,3 +128,28 @@ Resposta: 1) lista de mudança propostas 2) patch sugerido por arquivo`
 Objetivo: Gerar README completo com instalacao, execucao, testes, arquitetura, uso da IA, limitacoes e proximos passos
 Estilo: Markdown profissional e objetivo
 Resposta: README inteiro`
+
+## Capitulo 05
+
+- Prompt 01
+
+`Contexto: Projeto FastAPI com comandos de instalar dependencias, executar API e rodar testes
+Objetivo: Gerar Makefile com targets install, tun e test
+Estilo: Simples e portavel
+Resposta: Conteudo completo de Makefile`
+
+- Prompt 02
+
+`Contexto: O projeto usaa integracao opcional de LLM
+Objetivo: Criar arquivo .env.example com variacoes necessarias e valores placeholder seguros
+Estilo: Minimalista
+Resposta: Gere o arquivo com seu conteudo apenas`
+
+- Prompt 03
+
+`Analise meu README e responda:
+
+1. O que falta para ser reproduzivel em maquina limpa?
+2. Quais secoes estap fracas para onboarding tecnico?
+3. Como melhorar a secao de uso de IA?
+   Resposta em checklist objetivo`

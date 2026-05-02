@@ -35,7 +35,6 @@ htmlcov/
 
 # === Variáveis de ambiente e arquivos sensíveis locais ===
 .env
-.env.*
 *.key
 *.pem
 
