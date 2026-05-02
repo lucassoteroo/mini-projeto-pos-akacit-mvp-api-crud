@@ -50,8 +50,54 @@ Objetivo: Gerar diagrama Mermaid de componentes e fluxo de dados
 Estilo: Simples, legivel e versionavel
 Resposta: Apenas bloco Mermaid`
 
-- Projeto 04
+- Prompt 04
 
 `Contexto: adicionei docs/escopo-mvp.md docs/architecture.mmd e docs/backlog.md
 Objetivo: Sugerir 3 mensagens de commit no padrao Conventional Commits
 Resposta: Apenas as 3 linhas de commit`
+
+## Capitulo 03
+
+- Prompt 01
+
+`Contexto: API de tarefas em FastAPI para uso interno da equipe
+Objetivo: Gerar modelos TaskCreate, TaskUpdate e TaskOut com tipagem e validacoes
+Estilo: Pydantic v2, codigo limpo e docstrings curtas
+Resposta: Apenas codigo de app/models/task.py`
+
+- Prompt 02
+
+`Contexto: Preciso de persistencia inicial enxuta para viabilizar a primeira release
+Objetivo: Criar TaskService que use TaskRepository e PriorityAdvisor
+Estilo: Python tipado, sem dependencias externas
+Resposta: Codigo completo de app/repositories/task_repository.py`
+
+- Prompt 03
+
+`Contexto: A prioridade da tarefa pode ser sugerida automaticamente
+Objetivo: Criar TaskService que use TaskRepository e PriorityAdvisor
+Estilo: Separar regra de negocio da camada de API
+Resposta: Codigo de app/services/task_service.py`
+
+- Prompt 04
+
+`Contexto: quero rodar sem custo de API quando não houver chave
+Objetivo: Implementar PriorityAdvisor com heuristica local e chamada opcional a LLM quando OPENAI_API_KEY existir
+Estilo: Falha segura, timeout e fallback obrigatorio
+Resposta: Codigo de app/services/priority_advisor.py`
+
+- Prompt 05
+
+`Contexto: FastAPI com TaskService pronto
+Objetivo: Criar rotas POST/GET/PUT/DELETE para tarefas com status HTTP corretos e tratamento de 404
+Estilo: Router separado em app/api/task_routes.pyj
+Resposta: Apenas o codigo do arquivo`
+
+## Capitulo 04
+
+- Prompt 01
+
+`Contexto: Tenho TaskService com CRUD de tarefas
+Objetivos: Gerar suite de Pyteste cobrindo criacao, listagem, atualizacao, exclusao e caso de erro por ID inexistente
+Estilo: Testes claros, nomes descritivos e fixtures simples
+Resposta: Codigo completo de tests/test_task_service.py`
